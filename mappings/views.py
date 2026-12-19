@@ -19,7 +19,7 @@ class MappingListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         return PatientDoctorMapping.objects.filter(
-            patient__created_by=self.request.usercurl.exe 
+            patient__created_by=self.request.user
         )
 
     def perform_create(self, serializer):

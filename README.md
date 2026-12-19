@@ -98,7 +98,7 @@ DB_HOST=127.0.0.1
 DB_PORT=5432
 ```
 
-`DB_NAME`, `DB_USER`, and `DB_PASSWORD` are required by the current settings. `DB_HOST` and `DB_PORT` default to `127.0.0.1` and `5432`, respectively. The settings currently default `DEBUG` to `True` and use a development-only fallback secret key; configure these appropriately outside local development.
+`SECRET_KEY`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` are required by the current settings. `DB_HOST` and `DB_PORT` default to `127.0.0.1` and `5432`, respectively. The settings currently default `DEBUG` to `True`; configure it appropriately outside local development.
 
 ### 6. Apply migrations
 
@@ -123,7 +123,7 @@ python manage.py createsuperuser
 
 Registration and login are under `/api/auth/`. Registration and login do not require a bearer token. Other API endpoints require authentication.
 
-1. Register with `POST /api/auth/register/` using `name`, `email`, and `password`. The password field must have at least 8 characters.
+1. Register with `POST /api/auth/register/` using `name`, `email`, and `password`. Registration enforces Django's configured password validators, including the minimum length, common-password, numeric-password, and user-attribute similarity checks.
 2. Log in with `POST /api/auth/login/` using `email` and `password`.
 3. Use the returned access token in protected requests:
 
@@ -283,7 +283,7 @@ Example mapping response:
 - Unauthenticated requests to protected endpoints are rejected with HTTP `401`.
 - Missing or non-owned patient and mapping detail records return HTTP `404` through the owner-filtered querysets/lookups.
 - Attempts to update or delete another user's doctor return HTTP `403`.
-- Registration requires a name, a valid unique email, and a password of at least 8 characters.
+- Registration requires a name, a valid unique email, and a password that passes the configured Django password validators.
 - Patient age and doctor experience years are non-negative integer fields; doctor email addresses and user email addresses are unique.
 - Standard Django REST Framework errors are used; no project-specific global error response format is configured.
 
@@ -294,7 +294,7 @@ Example mapping response:
 - Doctor create operations assign the authenticated user as creator; only that creator may update or delete the doctor.
 - User passwords are stored through Django's password hashing APIs.
 - `.env` files and virtual environments are excluded by `.gitignore`.
-- The current settings use `DEBUG=True` by default, a development fallback for `SECRET_KEY`, and only local `ALLOWED_HOSTS`. Review and change these settings before any non-local deployment; production deployment configuration is not included in this repository.
+- `SECRET_KEY` must be supplied through the environment; no committed fallback is used. The current settings default `DEBUG=True` and only allow local hosts. Review these settings before any non-local deployment; production deployment configuration is not included in this repository.
 
 ## API testing with `curl.exe` on Windows
 
